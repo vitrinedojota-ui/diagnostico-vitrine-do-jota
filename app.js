@@ -220,8 +220,9 @@ renderHome();
 
 
 /* ===== Mini testes no aparelho (tudo local, nada é enviado) ===== */
-const testResults = {};
-const TEST_NAMES = { tela:"Tela (cores)", toque:"Toque", som:"Som", vibracao:"Vibração", camera:"Câmera/lanterna" };
+const testResults = JSON.parse(localStorage.getItem("vitrineTestes") || "{}");
+function saveTests(){ localStorage.setItem("vitrineTestes", JSON.stringify(testResults)); }
+const TEST_NAMES = { tela:"Tela (cores)", toque:"Toque", som:"Som", vibracao:"Vibração", camera:"Câmera/lanterna", microfone:"Microfone", bateria:"Bateria e carga", sensores:"Sensores de movimento" };
 
 function testPanel(html){ const el = $("testPanel"); el.innerHTML = html; el.classList.remove("hidden"); el.scrollIntoView({behavior:"smooth", block:"nearest"}); }
 function markButtons(test){
@@ -232,7 +233,7 @@ function markButtons(test){
 function bindMarks(){
   document.querySelectorAll("[data-mark]").forEach(b => b.addEventListener("click", () => {
     const [test, val] = b.dataset.mark.split(":");
-    testResults[test] = val === "ok" ? "funcionou" : "NÃO funcionou";
+    testResults[test] = val === "ok" ? "funcionou" : "NÃO funcionou"; saveTests();
     showSummary();
   }));
 }
@@ -267,7 +268,7 @@ function touchTest(){
     if (el && cells.includes(el)) el.classList.add("ok");
     const done = cells.filter(c => c.classList.contains("ok")).length;
     $("touchCount").textContent = Math.round(done / cells.length * 100) + "%";
-    if (done === cells.length) testResults.toque = "funcionou (100%)";
+    if (done === cells.length) { testResults.toque = "funcionou (100% da tela)"; saveTests(); }
   };
   const grid = $("touchGrid");
   grid.addEventListener("touchmove", e => { e.preventDefault(); paint(e); }, { passive:false });
@@ -276,22 +277,27 @@ function touchTest(){
 }
 
 /* Som: tons pelo alto-falante */
-function playTone(freq, when, dur){
+function playTone(freq, when, dur, pan){
   const ctx = playTone.ctx || (playTone.ctx = new (window.AudioContext || window.webkitAudioContext)());
   const o = ctx.createOscillator(), g = ctx.createGain();
+  let saida = g;
+  if (ctx.createStereoPanner && pan !== undefined){ const p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); saida = p; }
   o.frequency.value = freq; o.type = "sine";
   g.gain.setValueAtTime(0.0001, ctx.currentTime + when);
   g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + when + 0.05);
   g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + when + dur);
-  o.connect(g).connect(ctx.destination);
+  o.connect(g); saida.connect(ctx.destination);
   o.start(ctx.currentTime + when); o.stop(ctx.currentTime + when + dur + 0.05);
 }
 function soundTest(){
   testPanel(`<h2 style="margin-top:0">Teste de som</h2>
-    <p class="info">Tire do silencioso e aumente o volume. Toque em tocar e ouça 3 sons. Depois repita encostando o aparelho no ouvido (auricular).</p>
+    <p class="info">Tire do silencioso e aumente o volume. O teste toca: lado esquerdo, lado direito, som grave e som agudo. Depois repita encostando o aparelho no ouvido (auricular) e com fone, pra comparar.</p>
     <button class="btn btn-blue" type="button" id="playSound">▶️ Tocar sons de teste</button>${markButtons("som")}`);
   bindMarks();
-  $("playSound").addEventListener("click", () => { [440, 660, 880].forEach((f, i) => playTone(f, i * 0.55, 0.45)); });
+  $("playSound").addEventListener("click", () => {
+    playTone(660, 0, 0.5, -1); playTone(660, 0.7, 0.5, 1);
+    playTone(180, 1.4, 0.6, 0); playTone(3200, 2.2, 0.6, 0);
+  });
 }
 
 /* Vibração */
@@ -355,7 +361,9 @@ function showSummary(){
   const msg = ["Olá! Fiz os testes no app da Vitrine do Jota.",
     ...feitos.map(([k, v]) => `- ${TEST_NAMES[k]}: ${v}`),
     "Pode me ajudar com o orçamento?"].join("\n");
-  testPanel(`<h2 style="margin-top:0">Resultado dos testes</h2><ul class="info">${linhas}</ul>
+  const ok = feitos.filter(([,v]) => v.startsWith("funcionou")).length;
+  const placar = feitos.length ? `<p class="score">${ok}/${feitos.length} <small style="font-size:1rem;color:var(--muted)">testes aprovados</small></p>` : "";
+  testPanel(`<h2 style="margin-top:0">Resultado dos testes</h2>${placar}<ul class="info">${linhas}</ul>
     ${feitos.length ? `<a class="btn btn-whats" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Enviar resultado no WhatsApp</a>` : ""}
     <button class="btn btn-ghost" type="button" id="closeTests">Fechar</button>`);
   $("closeTests").addEventListener("click", () => $("testPanel").classList.add("hidden"));
@@ -368,5 +376,88 @@ document.querySelectorAll("[data-test]").forEach(b => b.addEventListener("click"
   else if (t === "som") soundTest();
   else if (t === "vibracao") vibrateTest();
   else if (t === "camera") cameraTest();
+  else if (t === "microfone") micTest();
+  else if (t === "bateria") batteryTest();
+  else if (t === "sensores") sensorTest();
   else showSummary();
 }));
+
+
+/* Microfone: nível da voz em tempo real, sem gravar */
+let micStream = null, micRAF = null;
+function stopMic(){ if (micRAF) cancelAnimationFrame(micRAF); if (micStream) micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+async function micTest(){
+  testPanel(`<h2 style="margin-top:0">Teste de microfone</h2>
+    <p class="info" id="micMsg">Toque em começar, permita o microfone e fale perto do aparelho. A barra tem que se mexer com a sua voz. Nada é gravado.</p>
+    <div class="meter"><i id="micLevel"></i></div>
+    <div class="actions">
+      <button class="btn btn-blue" type="button" id="micStart">🎤 Começar</button>
+      <button class="btn btn-ghost" type="button" id="micStop">⏹️ Parar</button>
+    </div>${markButtons("microfone")}`);
+  bindMarks();
+  $("micStop").addEventListener("click", () => { stopMic(); $("micLevel").style.width = "0"; $("micMsg").textContent = "Microfone fechado."; });
+  $("micStart").addEventListener("click", async () => {
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio:true });
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = ctx.createMediaStreamSource(micStream);
+      const an = ctx.createAnalyser(); an.fftSize = 512; src.connect(an);
+      const data = new Uint8Array(an.frequencyBinCount);
+      let pico = 0;
+      const loop = () => {
+        an.getByteTimeDomainData(data);
+        let max = 0; data.forEach(v => { max = Math.max(max, Math.abs(v - 128)); });
+        const nivel = Math.min(100, Math.round(max / 128 * 220));
+        pico = Math.max(pico, nivel);
+        $("micLevel").style.width = nivel + "%";
+        $("micMsg").textContent = pico > 25 ? "Microfone captando sua voz. ✅" : "Fale mais perto do aparelho...";
+        if (pico > 25) { testResults.microfone = "funcionou (captou a voz)"; saveTests(); }
+        micRAF = requestAnimationFrame(loop);
+      };
+      loop();
+    } catch(e){ $("micMsg").textContent = "Não consegui abrir o microfone. Verifique a permissão do navegador."; }
+  });
+}
+
+/* Bateria e carga (Android/Chrome) */
+async function batteryTest(){
+  testPanel(`<h2 style="margin-top:0">Bateria e carga</h2><p class="info" id="batMsg">Lendo a bateria...</p>${markButtons("bateria")}`);
+  bindMarks();
+  if (!navigator.getBattery){ $("batMsg").textContent = "Este navegador não mostra a bateria (comum no iPhone). Confira nas configurações do aparelho e marque abaixo."; return; }
+  try {
+    const b = await navigator.getBattery();
+    const mostrar = () => {
+      const nivel = Math.round(b.level * 100);
+      $("batMsg").innerHTML = `Nível atual: <strong style="color:var(--text)">${nivel}%</strong><br>` +
+        (b.charging ? "⚡ Está carregando agora." : "🔌 Não está carregando. Conecte o cabo e veja se muda pra carregando — se não mudar, pode ser conector, cabo ou fonte.");
+      testResults.bateria = `${nivel}%${b.charging ? ", carregando" : ", sem carregar"}`; saveTests();
+    };
+    mostrar();
+    b.addEventListener("levelchange", mostrar);
+    b.addEventListener("chargingchange", mostrar);
+  } catch(e){ $("batMsg").textContent = "Não consegui ler a bateria aqui."; }
+}
+
+/* Sensores de movimento */
+function sensorTest(){
+  testPanel(`<h2 style="margin-top:0">Sensores de movimento</h2>
+    <p class="info" id="senMsg">Toque em começar e gire/incline o aparelho. Os números têm que mudar — é o sensor que gira a tela e conta passos.</p>
+    <p class="info" id="senVals" style="font-variant-numeric:tabular-nums"></p>
+    <button class="btn btn-blue" type="button" id="senStart">🧭 Começar</button>${markButtons("sensores")}`);
+  bindMarks();
+  $("senStart").addEventListener("click", async () => {
+    if (typeof DeviceOrientationEvent !== "undefined" && DeviceOrientationEvent.requestPermission){
+      try { const r = await DeviceOrientationEvent.requestPermission(); if (r !== "granted"){ $("senMsg").textContent = "Permissão negada para os sensores."; return; } }
+      catch(e){ $("senMsg").textContent = "Não consegui pedir permissão dos sensores."; return; }
+    }
+    let mexeu = false;
+    const handler = e => {
+      if (e.alpha === null && e.beta === null){ $("senMsg").textContent = "Este aparelho/navegador não expõe os sensores aqui."; return; }
+      $("senVals").textContent = `Giro: ${Math.round(e.alpha||0)}° · Inclinação frente/trás: ${Math.round(e.beta||0)}° · Lados: ${Math.round(e.gamma||0)}°`;
+      if (!mexeu){ mexeu = true; testResults.sensores = "funcionou (respondeu ao movimento)"; saveTests();
+        $("senMsg").textContent = "Sensor respondendo. ✅ Continue girando e veja os números mudarem."; }
+    };
+    window.addEventListener("deviceorientation", handler);
+    setTimeout(() => window.removeEventListener("deviceorientation", handler), 30000);
+  });
+}

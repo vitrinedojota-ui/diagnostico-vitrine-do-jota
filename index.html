@@ -110,6 +110,9 @@ details p{color:var(--muted);line-height:1.55;margin:10px 0 2px}
 #touchGrid div{aspect-ratio:1;border-radius:10px;background:#0a2140;border:1px solid rgba(169,195,222,.3)}
 #touchGrid div.ok{background:var(--green)}
 #camVideo{width:100%;border-radius:14px;background:#000;margin-top:12px}
+.meter{height:18px;background:#0a2140;border-radius:99px;overflow:hidden;margin:12px 0}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--amber),var(--red));transition:width .08s}
+.score{font-size:2rem;font-weight:800;color:var(--cyan)}
 #colorScreen{position:fixed;inset:0;z-index:50;display:grid;place-items:center;text-align:center;padding:24px;cursor:pointer}
 #colorScreen p{background:rgba(0,0,0,.55);color:#fff;border-radius:14px;padding:14px 18px;line-height:1.5;max-width:34ch}
 </style>
@@ -146,6 +149,9 @@ details p{color:var(--muted);line-height:1.55;margin:10px 0 2px}
       <button class="testbtn" type="button" data-test="som"><span class="ico">🔊</span>Teste de som<small>Alto-falante e auricular</small></button>
       <button class="testbtn" type="button" data-test="vibracao"><span class="ico">📳</span>Teste de vibração<small>Veja se o aparelho vibra</small></button>
       <button class="testbtn" type="button" data-test="camera"><span class="ico">📷</span>Teste de câmera<small>Frontal, traseira e lanterna</small></button>
+      <button class="testbtn" type="button" data-test="microfone"><span class="ico">🎤</span>Teste de microfone<small>Fale e veja se capta sua voz</small></button>
+      <button class="testbtn" type="button" data-test="bateria"><span class="ico">🔋</span>Bateria e carga<small>Nível atual e se está carregando</small></button>
+      <button class="testbtn" type="button" data-test="sensores"><span class="ico">🧭</span>Sensores de movimento<small>Gire o aparelho e veja responder</small></button>
       <button class="testbtn" type="button" data-test="resumo"><span class="ico">✅</span>Resultado dos testes<small>Veja e envie pra Vitrine</small></button>
     </div>
     <div id="testPanel" class="panel hidden"></div>
