@@ -1,35 +1,35 @@
 const WHATSAPP = "5521972927109";
 
 const SYMPTOMS = [
-  { id:"tela", ico:"📱", title:"Tela quebrada ou sem imagem", sub:"Trincou, apagou ou não responde ao toque", price:180, service:"Troca de tela",
+  { id:"tela", ico:"📱", title:"Tela quebrada ou sem imagem", sub:"Trincou, apagou ou não responde ao toque", price:199, service:"Troca de tela",
     cause:"Provável defeito no conjunto da tela (imagem e/ou toque).",
     tip:"Não pressione a tela trincada. Mancha preta crescendo = avaliar logo.",
     questions:[
       { q:"Como a tela está?", options:["Trincada, mas ainda funciona","Apagada, sem imagem nenhuma","Com manchas, linhas ou cores estranhas","Funciona, mas o toque falhou"] },
       { q:"O aparelho dá algum sinal de vida?", options:["Sim: vibra, toca ou acende luz","Não percebi nenhum sinal","Não sei dizer"] }
     ]},
-  { id:"bateria", ico:"🔋", title:"Bateria descarregando rápido", sub:"Não dura o dia, desliga sozinho ou estufou", price:120, service:"Troca de bateria",
+  { id:"bateria", ico:"🔋", title:"Bateria descarregando rápido", sub:"Não dura o dia, desliga sozinho ou estufou", price:149, service:"Troca de bateria",
     cause:"Bateria desgastada. Se estiver estufada, é troca urgente.",
     tip:"Bateria estufada: pare de usar e de carregar. Não fure nem aperte.",
     questions:[
       { q:"O que acontece com a bateria?", options:["Descarrega muito rápido","Desliga sozinho mesmo com carga","Está estufada / tampa levantando","Esquenta muito ao usar ou carregar"] },
       { q:"Há quanto tempo o aparelho está assim?", options:["Começou de repente","Foi piorando aos poucos","Sempre foi assim"] }
     ]},
-  { id:"carga", ico:"🔌", title:"Não carrega", sub:"Só carrega em uma posição ou nem reconhece o cabo", price:90, service:"Conector de carga",
+  { id:"carga", ico:"🔌", title:"Não carrega", sub:"Só carrega em uma posição ou nem reconhece o cabo", price:99, service:"Conector de carga",
     cause:"Provável sujeira ou defeito no conector de carga.",
     tip:"Não force o cabo nem limpe com metal: pode fechar curto.",
     questions:[
       { q:"Como ele se comporta ao carregar?", options:["Não reconhece o cabo","Só carrega se segurar o cabo","Carrega, mas muito devagar","Mostra carregando e não sobe a carga"] },
       { q:"Você já testou outro cabo e outra fonte?", options:["Sim, e continua igual","Não testei ainda"] }
     ]},
-  { id:"naoliga", ico:"⚫", title:"Não liga", sub:"Apagou e não voltou mais", price:149, service:"Aparelho não liga / não carrega",
+  { id:"naoliga", ico:"⚫", title:"Não liga", sub:"Apagou e não voltou mais", price:179, service:"Aparelho não liga / não carrega",
     cause:"Pode ser bateria, carga, tela apagada ou defeito interno. Só o teste na bancada confirma.",
     tip:"Carregue 30 min numa fonte confiável antes de concluir que morreu.",
     questions:[
       { q:"Antes de apagar, aconteceu alguma coisa?", options:["Caiu no chão","Molhou","A bateria acabou e não voltou","Nada, apagou do nada"] },
       { q:"Ao colocar no carregador, aparece algo?", options:["Nada acontece","Vibra ou acende uma luz","Aparece o símbolo de carga e apaga"] }
     ]},
-  { id:"molhou", ico:"💧", title:"Caiu na água / molhou", sub:"Piscina, chuva, vaso, pia ou líquido derramado", price:170, service:"Reparo de danos causados pela água",
+  { id:"molhou", ico:"💧", title:"Caiu na água / molhou", sub:"Piscina, chuva, vaso, pia ou líquido derramado", price:189, service:"Reparo de danos causados pela água",
     cause:"Água dentro causa oxidação e curto. Quanto antes limpar por dentro, maior a chance de salvar.",
     tip:"Desligue agora, não carregue e não tente ligar. Arroz não resolve.",
     questions:[
@@ -43,35 +43,35 @@ const SYMPTOMS = [
       { q:"O que aparece na tela?", options:["Sem serviço / só emergência","Chip não detectado","Sinal fraco, cai toda hora"] },
       { q:"O chip funciona em outro aparelho?", options:["Sim, funciona","Não funciona em nenhum","Não testei"] }
     ]},
-  { id:"camera", ico:"📷", title:"Câmera com problema", sub:"Foto borrada, câmera não abre ou treme", price:139, service:"Câmera",
+  { id:"camera", ico:"📷", title:"Câmera com problema", sub:"Foto borrada, câmera não abre ou treme", price:179, service:"Câmera",
     cause:"Lente suja/riscada ou módulo da câmera danificado, comum após queda.",
     tip:"Limpe a lente com pano macio seco e teste frontal e traseira.",
     questions:[
       { q:"Qual câmera está com problema?", options:["Traseira","Frontal (selfie)","As duas"] },
       { q:"Como a imagem fica?", options:["Borrada / sem foco","Preta, não abre","Treme ou faz barulho"] }
     ]},
-  { id:"som", ico:"🔊", title:"Sem som ou som falhando", sub:"Alto-falante, auricular ou microfone", price:89, service:"Alto-falante / auricular",
+  { id:"som", ico:"🔊", title:"Sem som ou som falhando", sub:"Alto-falante, auricular ou microfone", price:99, service:"Alto-falante / auricular",
     cause:"Sujeira na saída, alto-falante/auricular danificado ou preso no modo fone.",
     tip:"Confira volume e silencioso. Nada de objeto pontiagudo na saída.",
     questions:[
       { q:"Onde o som falhou?", options:["Não sai som nenhum","Não ouço a pessoa na ligação","A pessoa não me ouve","Som chiando ou muito baixo"] },
       { q:"Com fone de ouvido o som funciona?", options:["Sim, com fone funciona","Não funciona nem com fone","Não testei"] }
     ]},
-  { id:"travando", ico:"🐌", title:"Travando ou muito lento", sub:"Apps fecham, demora para abrir tudo", price:60, service:"Formatação / otimização",
+  { id:"travando", ico:"🐌", title:"Travando ou muito lento", sub:"Apps fecham, demora para abrir tudo", price:79, service:"Formatação / otimização",
     cause:"Memória cheia, sistema pesado ou falha de software são as causas mais comuns.",
     tip:"Faça backup de fotos e conversas antes de formatar.",
     questions:[
       { q:"O que mais acontece?", options:["Trava e precisa reiniciar","Apps fecham sozinhos","Está lento em tudo"] },
       { q:"A memória está quase cheia?", options:["Sim, vive avisando","Não, tem espaço livre","Não sei dizer"] }
     ]},
-  { id:"desbloqueio", ico:"🔓", title:"Esqueci a senha / desbloqueio", sub:"Senha da tela ou conta bloqueando o aparelho", price:80, service:"Desbloqueio",
+  { id:"desbloqueio", ico:"🔓", title:"Esqueci a senha / desbloqueio", sub:"Senha da tela ou conta bloqueando o aparelho", price:120, service:"Desbloqueio",
     cause:"O procedimento depende do modelo e do tipo de bloqueio. Confirmamos no WhatsApp antes do serviço.",
     tip:"Não tente códigos aleatórios: pode travar mais ou apagar dados.",
     questions:[
       { q:"Qual é o bloqueio?", options:["Senha / padrão da tela","Conta Google pedindo login","Conta Apple (iCloud)","Não sei identificar"] },
       { q:"O aparelho é seu, com nota ou caixa?", options:["Sim, tenho como comprovar","Não tenho comprovante"] }
     ]},
-  { id:"tampa", ico:"🪟", title:"Tampa traseira quebrada", sub:"Vidro de trás trincado ou soltando", price:119, service:"Tampa traseira",
+  { id:"tampa", ico:"🪟", title:"Tampa traseira quebrada", sub:"Vidro de trás trincado ou soltando", price:149, service:"Tampa traseira",
     cause:"Tampa trincada expõe o interior a poeira e umidade e pode cortar a mão.",
     tip:"Use capinha pra segurar os pedaços e evite molhar o aparelho.",
     questions:[
