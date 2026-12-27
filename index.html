@@ -101,6 +101,17 @@ details p{color:var(--muted);line-height:1.55;margin:10px 0 2px}
 .qrbox{text-align:center;background:rgba(7,24,46,.92);border:1px solid rgba(56,225,255,.22);border-radius:var(--radius);padding:18px}
 .qrbox img{width:min(220px,70vw);border-radius:14px;background:#fff;padding:8px}
 .qrbox p{color:var(--muted);line-height:1.5;margin:12px 0 0}
+.testgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.testbtn{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid rgba(56,225,255,.22);border-radius:var(--radius);padding:16px 12px;color:var(--text);text-align:left;font-size:1rem;cursor:pointer;min-height:96px}
+.testbtn .ico{font-size:1.6rem;display:block;margin-bottom:8px}
+.testbtn small{display:block;color:var(--muted);margin-top:4px;line-height:1.35}
+#testPanel{margin-top:14px}
+#touchGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:14px 0}
+#touchGrid div{aspect-ratio:1;border-radius:10px;background:#0a2140;border:1px solid rgba(169,195,222,.3)}
+#touchGrid div.ok{background:var(--green)}
+#camVideo{width:100%;border-radius:14px;background:#000;margin-top:12px}
+#colorScreen{position:fixed;inset:0;z-index:50;display:grid;place-items:center;text-align:center;padding:24px;cursor:pointer}
+#colorScreen p{background:rgba(0,0,0,.55);color:#fff;border-radius:14px;padding:14px 18px;line-height:1.5;max-width:34ch}
 </style>
 </head>
 <body>
@@ -126,6 +137,18 @@ details p{color:var(--muted);line-height:1.55;margin:10px 0 2px}
   <section id="home">
     <h2>O que está acontecendo com o aparelho?</h2>
     <div class="grid" id="symptomGrid"></div>
+
+    <h2>Teste seu aparelho agora</h2>
+    <p class="info">Testes rápidos, feitos no próprio celular. Nada é enviado nem gravado — o resultado só vai pro WhatsApp se você tocar no botão no final.</p>
+    <div class="testgrid">
+      <button class="testbtn" type="button" data-test="tela"><span class="ico">🎨</span>Teste de tela<small>Cores cheias pra ver mancha e pixel morto</small></button>
+      <button class="testbtn" type="button" data-test="toque"><span class="ico">👆</span>Teste de toque<small>Passe o dedo e veja se responde em tudo</small></button>
+      <button class="testbtn" type="button" data-test="som"><span class="ico">🔊</span>Teste de som<small>Alto-falante e auricular</small></button>
+      <button class="testbtn" type="button" data-test="vibracao"><span class="ico">📳</span>Teste de vibração<small>Veja se o aparelho vibra</small></button>
+      <button class="testbtn" type="button" data-test="camera"><span class="ico">📷</span>Teste de câmera<small>Frontal, traseira e lanterna</small></button>
+      <button class="testbtn" type="button" data-test="resumo"><span class="ico">✅</span>Resultado dos testes<small>Veja e envie pra Vitrine</small></button>
+    </div>
+    <div id="testPanel" class="panel hidden"></div>
 
     <h2>Como funciona</h2>
     <div class="steps">
@@ -244,6 +267,8 @@ details p{color:var(--muted);line-height:1.55;margin:10px 0 2px}
   <button id="installBtn" type="button">Instalar</button>
   <button class="x" id="installClose" type="button" aria-label="Fechar">✕</button>
 </div>
+
+<div id="colorScreen" class="hidden" role="button" aria-label="Tela de teste de cores. Toque para a próxima cor."></div>
 
 <dialog id="iosDialog">
   <h2 style="margin-top:0">Instalar no iPhone</h2>

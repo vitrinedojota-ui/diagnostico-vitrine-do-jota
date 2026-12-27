@@ -217,3 +217,156 @@ window.addEventListener("appinstalled", () => $("installBar").classList.add("hid
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 renderHome();
+
+
+/* ===== Mini testes no aparelho (tudo local, nada é enviado) ===== */
+const testResults = {};
+const TEST_NAMES = { tela:"Tela (cores)", toque:"Toque", som:"Som", vibracao:"Vibração", camera:"Câmera/lanterna" };
+
+function testPanel(html){ const el = $("testPanel"); el.innerHTML = html; el.classList.remove("hidden"); el.scrollIntoView({behavior:"smooth", block:"nearest"}); }
+function markButtons(test){
+  return `<p class="info">Como foi?</p><div class="actions">
+    <button class="btn btn-blue" type="button" data-mark="${test}:ok">✅ Funcionou</button>
+    <button class="btn btn-ghost" type="button" data-mark="${test}:falha">❌ Não funcionou</button></div>`;
+}
+function bindMarks(){
+  document.querySelectorAll("[data-mark]").forEach(b => b.addEventListener("click", () => {
+    const [test, val] = b.dataset.mark.split(":");
+    testResults[test] = val === "ok" ? "funcionou" : "NÃO funcionou";
+    showSummary();
+  }));
+}
+
+/* Tela: cores cheias */
+const COLORS = [["#ffffff","Branco"],["#000000","Preto"],["#ff0000","Vermelho"],["#00c853","Verde"],["#2962ff","Azul"],["#9e9e9e","Cinza"]];
+let colorIdx = 0;
+function showColor(){
+  const [bg, nome] = COLORS[colorIdx];
+  const el = $("colorScreen");
+  el.style.background = bg;
+  el.innerHTML = `<p><strong>${nome}</strong><br>Procure manchas, linhas ou pontos apagados.<br>Toque para a próxima cor (${colorIdx + 1}/${COLORS.length}).</p>`;
+  el.classList.remove("hidden");
+}
+$("colorScreen").addEventListener("click", () => {
+  colorIdx++;
+  if (colorIdx < COLORS.length) showColor();
+  else { $("colorScreen").classList.add("hidden"); colorIdx = 0;
+    testPanel(`<h2 style="margin-top:0">Teste de tela</h2><p class="info">Viu mancha, linha ou ponto apagado em alguma cor?</p>${markButtons("tela")}`); bindMarks(); }
+});
+
+/* Toque: grade */
+function touchTest(){
+  testPanel(`<h2 style="margin-top:0">Teste de toque</h2>
+    <p class="info">Passe o dedo por todos os quadrados. Os que responderem ficam verdes. <strong id="touchCount">0%</strong></p>
+    <div id="touchGrid">${"<div></div>".repeat(36)}</div>${markButtons("toque")}`);
+  bindMarks();
+  const cells = [...document.querySelectorAll("#touchGrid div")];
+  const paint = e => {
+    const t = e.touches ? e.touches[0] : e;
+    const el = document.elementFromPoint(t.clientX, t.clientY);
+    if (el && cells.includes(el)) el.classList.add("ok");
+    const done = cells.filter(c => c.classList.contains("ok")).length;
+    $("touchCount").textContent = Math.round(done / cells.length * 100) + "%";
+    if (done === cells.length) testResults.toque = "funcionou (100%)";
+  };
+  const grid = $("touchGrid");
+  grid.addEventListener("touchmove", e => { e.preventDefault(); paint(e); }, { passive:false });
+  grid.addEventListener("pointermove", paint);
+  grid.addEventListener("pointerdown", paint);
+}
+
+/* Som: tons pelo alto-falante */
+function playTone(freq, when, dur){
+  const ctx = playTone.ctx || (playTone.ctx = new (window.AudioContext || window.webkitAudioContext)());
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.frequency.value = freq; o.type = "sine";
+  g.gain.setValueAtTime(0.0001, ctx.currentTime + when);
+  g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + when + 0.05);
+  g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + when + dur);
+  o.connect(g).connect(ctx.destination);
+  o.start(ctx.currentTime + when); o.stop(ctx.currentTime + when + dur + 0.05);
+}
+function soundTest(){
+  testPanel(`<h2 style="margin-top:0">Teste de som</h2>
+    <p class="info">Tire do silencioso e aumente o volume. Toque em tocar e ouça 3 sons. Depois repita encostando o aparelho no ouvido (auricular).</p>
+    <button class="btn btn-blue" type="button" id="playSound">▶️ Tocar sons de teste</button>${markButtons("som")}`);
+  bindMarks();
+  $("playSound").addEventListener("click", () => { [440, 660, 880].forEach((f, i) => playTone(f, i * 0.55, 0.45)); });
+}
+
+/* Vibração */
+function vibrateTest(){
+  testPanel(`<h2 style="margin-top:0">Teste de vibração</h2>
+    <p class="info">Toque no botão e sinta se o aparelho vibra. (No iPhone o navegador não permite este teste.)</p>
+    <button class="btn btn-blue" type="button" id="doVibrate">📳 Vibrar agora</button>${markButtons("vibracao")}`);
+  bindMarks();
+  $("doVibrate").addEventListener("click", () => {
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 400]);
+    else alert("Este navegador não permite testar a vibração.");
+  });
+}
+
+/* Câmera e lanterna (imagem só na tela, nada é gravado) */
+let camStream = null;
+async function startCamera(facing){
+  stopCamera();
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:facing }, audio:false });
+    const v = $("camVideo"); v.srcObject = camStream; v.classList.remove("hidden");
+    $("camMsg").textContent = facing === "user" ? "Câmera frontal aberta. A imagem fica só na sua tela." : "Câmera traseira aberta. A imagem fica só na sua tela.";
+  } catch(e){ $("camMsg").textContent = "Não consegui abrir a câmera. Verifique a permissão do navegador."; }
+}
+function stopCamera(){ if (camStream){ camStream.getTracks().forEach(t => t.stop()); camStream = null; } }
+async function toggleTorch(){
+  if (!camStream) await startCamera("environment");
+  const track = camStream && camStream.getVideoTracks()[0];
+  if (!track || !track.getCapabilities || !track.getCapabilities().torch){
+    $("camMsg").textContent = "A lanterna não pode ser ligada pelo navegador neste aparelho. Teste pelo botão do sistema.";
+    return;
+  }
+  const on = !(track.getSettings().torch);
+  try { await track.applyConstraints({ advanced:[{ torch:on }] }); $("camMsg").textContent = on ? "Lanterna ligada." : "Lanterna desligada."; }
+  catch(e){ $("camMsg").textContent = "Não consegui controlar a lanterna aqui."; }
+}
+function cameraTest(){
+  testPanel(`<h2 style="margin-top:0">Teste de câmera e lanterna</h2>
+    <p class="info" id="camMsg">Escolha uma câmera. O navegador vai pedir permissão — a imagem aparece só aqui, nada é gravado nem enviado.</p>
+    <div class="actions">
+      <button class="btn btn-blue" type="button" id="camBack">📷 Traseira</button>
+      <button class="btn btn-blue" type="button" id="camFront">🤳 Frontal</button>
+      <button class="btn btn-ghost" type="button" id="torchBtn">🔦 Lanterna</button>
+      <button class="btn btn-ghost" type="button" id="camStop">⏹️ Fechar câmera</button>
+    </div>
+    <video id="camVideo" class="hidden" autoplay playsinline muted></video>${markButtons("camera")}`);
+  bindMarks();
+  $("camBack").addEventListener("click", () => startCamera("environment"));
+  $("camFront").addEventListener("click", () => startCamera("user"));
+  $("torchBtn").addEventListener("click", toggleTorch);
+  $("camStop").addEventListener("click", () => { stopCamera(); $("camVideo").classList.add("hidden"); $("camMsg").textContent = "Câmera fechada."; });
+}
+
+/* Resumo + WhatsApp */
+function showSummary(){
+  stopCamera();
+  const feitos = Object.entries(testResults);
+  const linhas = feitos.length
+    ? feitos.map(([k, v]) => `<li>${TEST_NAMES[k]}: <strong style="color:var(--text)">${v}</strong></li>`).join("")
+    : "<li>Nenhum teste feito ainda. Toque num teste acima.</li>";
+  const msg = ["Olá! Fiz os testes no app da Vitrine do Jota.",
+    ...feitos.map(([k, v]) => `- ${TEST_NAMES[k]}: ${v}`),
+    "Pode me ajudar com o orçamento?"].join("\n");
+  testPanel(`<h2 style="margin-top:0">Resultado dos testes</h2><ul class="info">${linhas}</ul>
+    ${feitos.length ? `<a class="btn btn-whats" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Enviar resultado no WhatsApp</a>` : ""}
+    <button class="btn btn-ghost" type="button" id="closeTests">Fechar</button>`);
+  $("closeTests").addEventListener("click", () => $("testPanel").classList.add("hidden"));
+}
+
+document.querySelectorAll("[data-test]").forEach(b => b.addEventListener("click", () => {
+  const t = b.dataset.test;
+  if (t === "tela") { colorIdx = 0; showColor(); }
+  else if (t === "toque") touchTest();
+  else if (t === "som") soundTest();
+  else if (t === "vibracao") vibrateTest();
+  else if (t === "camera") cameraTest();
+  else showSummary();
+}));
