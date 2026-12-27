@@ -211,7 +211,6 @@ async function pedirInstalacao(){
   else { alert("No navegador, abra o menu (⋮) e toque em “Instalar aplicativo” ou “Adicionar à tela inicial”."); }
 }
 $("installBtn").addEventListener("click", pedirInstalacao);
-$("installBtnTop").addEventListener("click", pedirInstalacao);
 $("installClose").addEventListener("click", () => { sessionStorage.setItem("installDismissed","1"); $("installBar").classList.add("hidden"); });
 $("iosClose").addEventListener("click", () => $("iosDialog").close());
 window.addEventListener("appinstalled", () => $("installBar").classList.add("hidden"));
