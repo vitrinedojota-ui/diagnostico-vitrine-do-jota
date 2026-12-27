@@ -6,6 +6,16 @@
 <title>Diagnóstico Vitrine do Jota</title>
 <meta name="description" content="Descubra a provável causa do problema do seu celular e peça orçamento à Vitrine do Jota, em Seropédica - RJ.">
 <meta name="theme-color" content="#001a3a">
+<link rel="canonical" href="https://vitrinedojota-ui.github.io/diagnostico-vitrine-do-jota/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Diagnóstico Vitrine do Jota — Seropédica RJ">
+<meta property="og:description" content="Celular com problema? Descubra a provável causa e o valor inicial do reparo em menos de 1 minuto. Garantia de 90 dias, busca e entrega.">
+<meta property="og:url" content="https://vitrinedojota-ui.github.io/diagnostico-vitrine-do-jota/">
+<meta property="og:image" content="https://vitrinedojota-ui.github.io/diagnostico-vitrine-do-jota/logo.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"LocalBusiness","name":"Vitrine do Jota","description":"Assistência técnica de smartphones em Seropédica - RJ, com busca e entrega e garantia de 90 dias.","telephone":"+55-21-97292-7109","url":"https://vitrinedojota-ui.github.io/diagnostico-vitrine-do-jota/","areaServed":"Seropédica - RJ","openingHours":["Mo-Fr 09:00-19:00","Sa 09:00-17:00"],"sameAs":["https://www.instagram.com/vitrinedojota.rj/","https://www.facebook.com/profile.php?id=61597368023242"]}
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -81,6 +91,16 @@ footer{color:var(--muted);text-align:center;font-size:.85rem;line-height:1.6;mar
 .trust small{display:block;color:var(--muted);margin-top:4px;line-height:1.4}
 dialog{background:#07182e;color:var(--text);border:1px solid var(--cyan);border-radius:20px;max-width:min(92vw,440px);padding:22px;line-height:1.55}
 dialog::backdrop{background:rgba(0,0,0,.7)}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.actions .btn{margin-top:0}
+details{background:rgba(7,24,46,.92);border:1px solid rgba(56,225,255,.2);border-radius:14px;padding:14px 16px;margin:10px 0}
+summary{cursor:pointer;font-weight:700;line-height:1.4}
+details p{color:var(--muted);line-height:1.55;margin:10px 0 2px}
+.qrbox{text-align:center;background:rgba(7,24,46,.92);border:1px solid rgba(56,225,255,.22);border-radius:var(--radius);padding:18px}
+.qrbox img{width:min(220px,70vw);border-radius:14px;background:#fff;padding:8px}
+.qrbox p{color:var(--muted);line-height:1.5;margin:12px 0 0}
 </style>
 </head>
 <body>
@@ -89,7 +109,11 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
     <img class="logo" src="logo.jpg" alt="Logo Vitrine do Jota">
     <h1>Seu celular deu problema?</h1>
     <p class="sub">Responda 3 perguntas rápidas e descubra a provável causa, o valor inicial do reparo e o próximo passo.</p>
-    <div class="badges">
+    <div class="actions">
+      <a class="btn btn-whats" href="https://wa.me/5521972927109?text=Ol%C3%A1!%20Vim%20pelo%20app%20da%20Vitrine%20do%20Jota%20e%20preciso%20de%20ajuda%20com%20meu%20celular." target="_blank" rel="noopener">💬 WhatsApp da loja</a>
+      <button class="btn btn-blue" id="installBtnTop" type="button">📲 Instalar o app</button>
+    </div>
+    <div class="badges" style="margin-top:14px">
       <span class="badge">Seropédica - RJ</span>
       <span class="badge">Busca e entrega</span>
       <span class="badge">Garantia de 90 dias</span>
@@ -126,6 +150,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
       <div><span>🔓 Desbloqueio</span><strong>a partir de R$ 120</strong></div>
       <div><span>🧹 Manutenção e limpeza</span><strong>a partir de R$ 79</strong></div>
     </div>
+    <p class="info">Os valores são iniciais, para modelos populares. Aparelhos intermediários e premium variam conforme o modelo e a peça — o valor final é sempre confirmado no WhatsApp, antes de qualquer reparo.</p>
 
     <h2>Por que a Vitrine do Jota</h2>
     <div class="trust">
@@ -133,6 +158,35 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
       <div><span class="ico">🔍</span><strong>Orçamento antes do reparo</strong><small>Nada é feito sem a sua aprovação do valor.</small></div>
       <div><span class="ico">🚲</span><strong>Busca e entrega</strong><small>Atendimento em Seropédica - RJ, sem você precisar sair.</small></div>
       <div><span class="ico">💬</span><strong>Atendimento direto</strong><small>Você fala com o técnico no WhatsApp da loja.</small></div>
+    </div>
+
+    <h2>Veja quem já conhece a Vitrine</h2>
+    <div class="actions">
+      <a class="btn btn-blue" href="https://www.google.com/maps/search/Vitrine+do+Jota+Serop%C3%A9dica+RJ" target="_blank" rel="noopener">⭐ Avaliações no Google</a>
+      <a class="btn btn-ghost" href="https://www.instagram.com/vitrinedojota.rj/" target="_blank" rel="noopener">📷 Instagram da loja</a>
+      <a class="btn btn-ghost" href="https://www.facebook.com/profile.php?id=61597368023242" target="_blank" rel="noopener">👍 Página no Facebook</a>
+      <button class="btn btn-ghost" id="shareAppBtn" type="button">🔗 Enviar o app pra alguém</button>
+    </div>
+
+    <h2>Área e horários de atendimento</h2>
+    <div class="panel">
+      <p class="info" style="margin:0">📍 <strong style="color:var(--text)">KM 42 — Seropédica, RJ</strong>, com busca e entrega a combinar.<br>
+      🕘 Seg a sex, 9h às 19h · Sáb, 9h às 17h · Dom fechado.<br>
+      📞 WhatsApp: <strong style="color:var(--text)">(21) 97292-7109</strong></p>
+    </div>
+
+    <h2>Perguntas frequentes</h2>
+    <details><summary>O diagnóstico do app é o valor final?</summary><p>Não. É uma orientação inicial com valor “a partir de”. O valor exato depende do modelo e da peça, e é confirmado no WhatsApp antes do reparo. Nada é feito sem a sua aprovação.</p></details>
+    <details><summary>Quanto tempo leva o reparo?</summary><p>Depende do serviço e da peça. Reparos comuns costumam ser rápidos; o prazo do seu caso é combinado no WhatsApp, sem promessa vazia.</p></details>
+    <details><summary>Tem garantia?</summary><p>Sim: 90 dias em peças e mão de obra dos reparos, por escrito. Danos por oxidação (água) não têm garantia, e isso é avisado antes.</p></details>
+    <details><summary>Vocês buscam e entregam?</summary><p>Sim, em Seropédica - RJ, a combinar pelo WhatsApp. Você não precisa sair de casa.</p></details>
+    <details><summary>Meus dados e fotos ficam seguros?</summary><p>Sim. O app não pede senha nem código de desbloqueio. Em serviços como formatação e desbloqueio, orientamos o backup antes e tratamos seus dados com sigilo.</p></details>
+    <details><summary>Como pago?</summary><p>As formas de pagamento são combinadas no WhatsApp junto com o orçamento, antes do serviço.</p></details>
+
+    <h2>Indique a Vitrine</h2>
+    <div class="qrbox">
+      <img src="qr.png" alt="QR Code do app Diagnóstico Vitrine do Jota" loading="lazy">
+      <p>Conhece alguém com o celular quebrado?<br>Mostre este código: a câmera abre o diagnóstico na hora.</p>
     </div>
 
     <footer>
@@ -157,7 +211,13 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
       <h2 style="margin-top:0">Qual é o modelo do aparelho?</h2>
       <p class="info">Isso ajuda a confirmar a peça e o valor exato. Se não souber, pode deixar em branco.</p>
       <label for="model">Ex.: Galaxy A15, iPhone 11, Moto G84</label>
-      <input id="model" autocomplete="off" placeholder="Modelo do celular">
+      <input id="model" autocomplete="off" placeholder="Modelo do celular" list="modelos">
+      <datalist id="modelos">
+        <option value="Galaxy A15"></option><option value="Galaxy A14"></option><option value="Galaxy A54"></option>
+        <option value="iPhone 11"></option><option value="iPhone 12"></option><option value="iPhone 13"></option>
+        <option value="Moto G84"></option><option value="Moto G54"></option><option value="Redmi Note 13"></option>
+        <option value="Poco X5 Pro"></option><option value="Galaxy M53"></option><option value="Moto E22"></option>
+      </datalist>
       <button class="btn btn-blue" id="resultBtn" type="button">Ver diagnóstico</button>
       <button class="btn btn-ghost" id="backBtn2" type="button">Voltar</button>
     </div>

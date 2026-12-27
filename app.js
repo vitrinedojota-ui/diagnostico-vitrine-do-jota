@@ -1,4 +1,6 @@
 const WHATSAPP = "5521972927109";
+const APP_URL = "https://vitrinedojota-ui.github.io/diagnostico-vitrine-do-jota/";
+const ORIGEM = new URLSearchParams(location.search).get("ref") || "";
 
 const SYMPTOMS = [
   { id:"tela", ico:"📱", title:"Tela quebrada ou sem imagem", sub:"Trincou, apagou ou não responde ao toque", price:199, service:"Troca de tela",
@@ -164,14 +166,16 @@ function renderResult(){
   const detalhe = detailFor(s);
   $("resultCause").textContent = detalhe ? `${s.cause} ${detalhe}` : s.cause;
   $("resultPrice").innerHTML = `<small>a partir de</small> R$ ${s.price},00`;
-  $("resultTip").textContent = s.tip;
+  $("resultTip").textContent = s.tip + (["desbloqueio","travando"].includes(s.id)
+    ? " Faça backup antes: seus dados são tratados com sigilo e o app não pede senha." : "");
   const msg = [
     "Olá! Fiz o diagnóstico no app da Vitrine do Jota.",
     `Problema: ${s.title}`,
     ...state.answers.map((a,i) => `${s.questions[i].q} ${a}`),
     model ? `Modelo: ${model}` : "Modelo: não informado",
     `Serviço indicado: ${s.service} (a partir de R$ ${s.price},00)`,
-    "Pode me passar o orçamento e como funciona a busca e entrega em Seropédica?"
+    "Pode me passar o orçamento e como funciona a busca e entrega em Seropédica?",
+    ...(ORIGEM ? [`(vim pelo app — origem: ${ORIGEM})`] : [])
   ].join("\n");
   $("whatsBtn").href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
   state.shareText = `Diagnóstico Vitrine do Jota: ${s.service}, a partir de R$ ${s.price},00.`;
@@ -189,17 +193,25 @@ $("shareBtn").addEventListener("click", async () => {
   else { await navigator.clipboard.writeText(state.shareText + " " + location.href); $("shareBtn").textContent = "Diagnóstico copiado!"; }
 });
 
+$("shareAppBtn").addEventListener("click", async () => {
+  const texto = "Celular com problema? Faça o diagnóstico grátis da Vitrine do Jota (Seropédica) e veja o valor inicial do reparo:";
+  if (navigator.share) { try { await navigator.share({ title:"Diagnóstico Vitrine do Jota", text:texto, url:APP_URL + "?ref=indicacao" }); } catch(e){} }
+  else window.open(`https://wa.me/?text=${encodeURIComponent(texto + " " + APP_URL + "?ref=indicacao")}`, "_blank");
+});
+
 /* Instalação (Android + iOS) */
 let deferredPrompt = null;
 const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 if (!isStandalone && !sessionStorage.getItem("installDismissed")) $("installBar").classList.remove("hidden");
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredPrompt = e; if (!isStandalone) $("installBar").classList.remove("hidden"); });
-$("installBtn").addEventListener("click", async () => {
+async function pedirInstalacao(){
   if (deferredPrompt){ deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; $("installBar").classList.add("hidden"); }
   else if (isIOS){ $("iosDialog").showModal(); }
   else { alert("No navegador, abra o menu (⋮) e toque em “Instalar aplicativo” ou “Adicionar à tela inicial”."); }
-});
+}
+$("installBtn").addEventListener("click", pedirInstalacao);
+$("installBtnTop").addEventListener("click", pedirInstalacao);
 $("installClose").addEventListener("click", () => { sessionStorage.setItem("installDismissed","1"); $("installBar").classList.add("hidden"); });
 $("iosClose").addEventListener("click", () => $("iosDialog").close());
 window.addEventListener("appinstalled", () => $("installBar").classList.add("hidden"));
