@@ -179,6 +179,10 @@ function renderResult(){
   ].join("\n");
   $("whatsBtn").href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
   state.shareText = `Diagnóstico Vitrine do Jota: ${s.service}, a partir de R$ ${s.price},00.`;
+  const registro = { servico:s.service, preco:s.price, modelo:model, quando:new Date().toLocaleDateString("pt-BR") };
+  const hist = JSON.parse(localStorage.getItem("vitrineHistorico") || "[]");
+  hist.unshift(registro); localStorage.setItem("vitrineHistorico", JSON.stringify(hist.slice(0,5)));
+  renderHistory();
   show("result");
 }
 
@@ -461,3 +465,93 @@ function sensorTest(){
     setTimeout(() => window.removeEventListener("deviceorientation", handler), 30000);
   });
 }
+
+
+/* ===== Melhorias gerais: acessibilidade, histórico, calculadora, agendamento, cartão ===== */
+function renderHistory(){
+  const hist = JSON.parse(localStorage.getItem("vitrineHistorico") || "[]");
+  const box = $("historyBox");
+  if (!hist.length){ box.classList.add("hidden"); return; }
+  const h = hist[0];
+  box.innerHTML = `🕘 <strong>Seu último diagnóstico</strong> (${h.quando}): ${h.servico}${h.modelo ? " — " + h.modelo : ""}, a partir de R$ ${h.preco},00. ` +
+    `<a href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Olá! Voltei pelo app. Meu diagnóstico foi: " + h.servico + (h.modelo ? " (" + h.modelo + ")" : "") + ", a partir de R$ " + h.preco + ",00. Pode me passar o orçamento?")}" target="_blank" rel="noopener" style="color:var(--cyan);font-weight:700">Continuar no WhatsApp</a>`;
+  box.classList.remove("hidden");
+}
+renderHistory();
+
+/* Acessibilidade com memória */
+function applyA11y(){
+  const grande = localStorage.getItem("vitrineFonte") === "1";
+  const contraste = localStorage.getItem("vitrineContraste") === "1";
+  document.body.classList.toggle("grande", grande);
+  document.body.classList.toggle("contraste", contraste);
+  $("fontBtn").setAttribute("aria-pressed", grande);
+  $("contrastBtn").setAttribute("aria-pressed", contraste);
+}
+$("fontBtn").addEventListener("click", () => {
+  localStorage.setItem("vitrineFonte", document.body.classList.contains("grande") ? "0" : "1"); applyA11y();
+});
+$("contrastBtn").addEventListener("click", () => {
+  localStorage.setItem("vitrineContraste", document.body.classList.contains("contraste") ? "0" : "1"); applyA11y();
+});
+applyA11y();
+
+/* Vale a pena consertar? */
+$("worthBtn").addEventListener("click", () => {
+  const reparo = parseFloat($("repairValue").value), aparelho = parseFloat($("phoneValue").value);
+  const el = $("worthResult");
+  if (!reparo || !aparelho || reparo <= 0 || aparelho <= 0){ el.textContent = "Preencha os dois valores pra calcular."; return; }
+  const pct = Math.round(reparo / aparelho * 100);
+  el.innerHTML = pct <= 40
+    ? `✅ O reparo é <strong style="color:var(--text)">${pct}%</strong> do valor do aparelho. <strong style="color:var(--text)">Vale a pena consertar.</strong>`
+    : `⚠️ O reparo é <strong style="color:var(--text)">${pct}%</strong> do valor do aparelho, acima dos 40%. Pense bem: pode compensar trocar — e a gente te fala isso na cara, mesmo perdendo o serviço.`;
+});
+
+/* Agendamento de busca e entrega */
+$("pickupBtn").addEventListener("click", () => {
+  const dia = $("pickupDate").value, hora = $("pickupTime").value, problema = $("pickupProblem").value.trim();
+  if (!dia || !hora){ alert("Escolha o dia e o horário pra agendar."); return; }
+  const dataBR = dia.split("-").reverse().join("/");
+  const msg = ["Olá! Quero agendar a busca do meu aparelho pela Vitrine do Jota.",
+    `Dia: ${dataBR} às ${hora}`,
+    problema ? `Problema: ${problema}` : null,
+    "Pode confirmar se esse horário funciona?"].filter(Boolean).join("\n");
+  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank");
+});
+
+/* Cartão do diagnóstico em imagem (gerado no aparelho) */
+$("cardBtn").addEventListener("click", async () => {
+  const s = state.symptom; if (!s) return;
+  const model = $("model").value.trim();
+  const c = document.createElement("canvas"); c.width = 1080; c.height = 1080;
+  const x = c.getContext("2d");
+  const grad = x.createLinearGradient(0, 0, 0, 1080);
+  grad.addColorStop(0, "#003a7d"); grad.addColorStop(1, "#000814");
+  x.fillStyle = grad; x.fillRect(0, 0, 1080, 1080);
+  x.strokeStyle = "#38e1ff"; x.lineWidth = 6; x.strokeRect(36, 36, 1008, 1008);
+  const logo = new Image(); logo.src = "logo.jpg";
+  await new Promise(r => { logo.onload = r; logo.onerror = r; });
+  if (logo.naturalWidth) x.drawImage(logo, 390, 70, 300, 300);
+  x.textAlign = "center"; x.fillStyle = "#ffffff";
+  x.font = "bold 54px system-ui, sans-serif";
+  x.fillText("Diagnóstico Vitrine do Jota", 540, 470);
+  x.fillStyle = "#a9c3de"; x.font = "40px system-ui, sans-serif";
+  x.fillText(model || "Smartphone", 540, 540);
+  x.fillStyle = "#ffffff"; x.font = "bold 64px system-ui, sans-serif";
+  const titulo = s.service.length > 26 ? s.service.slice(0, 26) : s.service;
+  x.fillText(titulo, 540, 650);
+  x.fillStyle = "#38e1ff"; x.font = "bold 92px system-ui, sans-serif";
+  x.fillText(`a partir de R$ ${s.price},00`, 540, 780);
+  x.fillStyle = "#a9c3de"; x.font = "38px system-ui, sans-serif";
+  x.fillText("Garantia de 90 dias · Seropédica - RJ", 540, 880);
+  x.fillText("WhatsApp (21) 97292-7109", 540, 940);
+  c.toBlob(async blob => {
+    const file = new File([blob], "diagnostico-vitrine-do-jota.png", { type:"image/png" });
+    if (navigator.canShare && navigator.canShare({ files:[file] })){
+      try { await navigator.share({ files:[file], title:"Diagnóstico Vitrine do Jota" }); return; } catch(e){}
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+    URL.revokeObjectURL(a.href);
+  }, "image/png");
+});

@@ -1,1 +1,54 @@
-{"background_color":"#000814","description":"Descubra a provável causa do problema do seu celular e peça orçamento à Vitrine do Jota, em Seropédica - RJ.","display":"standalone","icons":[{"purpose":"any","sizes":"192x192","src":"icons/icon-192.png","type":"image/png"},{"purpose":"any","sizes":"512x512","src":"icons/icon-512.png","type":"image/png"}],"lang":"pt-BR","name":"Diagnóstico Vitrine do Jota","orientation":"portrait","scope":".","short_name":"Vitrine Jota","start_url":".","theme_color":"#001a3a"}
+{
+  "background_color": "#000814",
+  "description": "Diagnóstico rápido de celular, mini testes no aparelho e orçamento no WhatsApp. Vitrine do Jota, Seropédica - RJ.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icons/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icons/icon-512.png",
+      "type": "image/png"
+    }
+  ],
+  "lang": "pt-BR",
+  "name": "Diagnóstico Vitrine do Jota",
+  "orientation": "portrait",
+  "scope": ".",
+  "short_name": "Vitrine Jota",
+  "start_url": ".",
+  "theme_color": "#001a3a",
+  "categories": [
+    "utilities",
+    "business"
+  ],
+  "shortcuts": [
+    {
+      "name": "Fazer diagnóstico",
+      "short_name": "Diagnóstico",
+      "url": "./",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Testar meu aparelho",
+      "short_name": "Testes",
+      "url": "./#testes",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}
