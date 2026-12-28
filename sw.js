@@ -1,4 +1,4 @@
-const CACHE = "vitrine-diagnostico-v11";
+const CACHE = "vitrine-diagnostico-v12";
 const FILES = ["./", "index.html", "app.js", "manifest.webmanifest", "logo.jpg", "qr.png",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 
