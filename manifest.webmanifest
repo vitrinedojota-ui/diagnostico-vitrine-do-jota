@@ -1,6 +1,6 @@
 {
   "background_color": "#000814",
-  "description": "Diagnóstico rápido de celular, mini testes no aparelho e orçamento no WhatsApp. Vitrine do Jota, Seropédica - RJ.",
+  "description": "Diagnóstico rápido de celular e orçamento no WhatsApp. Vitrine do Jota, Seropédica - RJ.",
   "display": "standalone",
   "icons": [
     {
@@ -32,17 +32,6 @@
       "name": "Fazer diagnóstico",
       "short_name": "Diagnóstico",
       "url": "./",
-      "icons": [
-        {
-          "src": "icons/icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
-    },
-    {
-      "name": "Testar meu aparelho",
-      "short_name": "Testes",
-      "url": "./#testes",
       "icons": [
         {
           "src": "icons/icon-192.png",
